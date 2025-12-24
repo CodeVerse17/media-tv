@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Online Media Portal</title>
+
+  <meta name="theme-color" content="#e50914" />
+
+  <style>
+    /* === DIZAYN O'ZGARMADI (Siz bergan uslubga mos) === */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body{
+      font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background:#121212; color:#fff;
+      min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+    }
+    header{
+      background:#e50914; padding:14px 20px;
+      display:flex; align-items:center; gap:16px; justify-content:center;
+      user-select:none; box-shadow:0 3px 10px rgba(0,0,0,.3);
+      position:relative;
+    }
+
+    .logo-wrap { display:flex; align-items:center; gap:12px; position:absolute; left:18px; }
+    .logo-img { width:44px; height:44px; display:block; }
+    .site-title { font-size:20px; font-weight:700; letter-spacing:1px; text-align:center; margin:auto; }
+    .site-sub { font-size:12px; opacity:.95; color:#fff; display:block; margin-top:2px; font-weight:600; }
+
+    .app-container { flex:1; display:flex; flex-direction:column; max-width:1200px; margin:20px auto; background:#181818; border-radius:10px; overflow:hidden; box-shadow:0 5px 20px rgba(0,0,0,.7); }
+
+    .player { background:#000; border-radius:10px 10px 0 0; position:relative; padding:15px; box-shadow:inset 0 0 50px #e50914; }
+    video { width:100%; max-height:60vh; border-radius:10px; background:#000; outline:none; box-shadow:0 0 20px #e50914; }
+    .video-title { margin-top:12px; font-size:20px; font-weight:700; text-align:center; color:#e50914; text-shadow:0 0 8px #ff0000aa; user-select:none; }
+
+    .volume-btn { position:absolute; bottom:22px; right:22px; background:#e50914; border:none; border-radius:50%; width:42px; height:42px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; box-shadow:0 0 10px #e50914; user-select:none; }
+
+    .sidebar { background:#222; padding:15px; border-top:3px solid #e50914; overflow-y:auto; max-height:35vh; border-radius:0 0 10px 10px; }
+    .search-box { margin-bottom:10px; }
+    .search-box input { width:100%; padding:10px 15px; border-radius:6px; border:none; outline:none; font-size:16px; background:#121212; color:#eee; box-shadow:inset 1px 1px 5px #000; }
+    .category-tabs{ display:flex; gap:12px; margin-bottom:10px; }
+    .category-tabs button{ flex:1; padding:10px; background:#333; color:#eee; border:none; border-radius:6px; font-weight:600; cursor:pointer; }
+    .category-tabs button.active, .category-tabs button:hover{ background:#e50914; color:#fff; box-shadow:0 0 8px #e50914; }
+
+    .list { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; max-height:calc(35vh - 120px); overflow-y:auto; }
+    @media(max-width:900px){ .list{ grid-template-columns:1fr 1fr; } }
+    @media(max-width:600px){ .list{ grid-template-columns:1fr; } }
+
+    .list-item { background:#333; padding:12px 15px; border-radius:8px; cursor:pointer; transition:background .25s, transform .15s; display:flex; align-items:center; font-weight:600; font-size:16px; box-shadow:0 2px 8px rgba(0,0,0,.3); user-select:none; justify-content:center; text-align:center; }
+    .list-item:hover{ background:#e50914; color:#fff; transform:scale(1.03); box-shadow:0 5px 15px #e50914; }
+    .list-item.active{ background:#b20e17; color:#fff; box-shadow:0 5px 15px #b20e17; }
+
+    ::-webkit-scrollbar{ width:8px; } ::-webkit-scrollbar-track{ background:#181818; } ::-webkit-scrollbar-thumb{ background:#e50914; border-radius:4px; }
+
+    /* small responsive tweaks for header icon text */
+    @media (max-width:480px){
+      .site-title { font-size:16px; }
+      .logo-wrap { left:8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <!-- Inline SVG logo (qora-qizil) - faylga ehtiyoj yo'q -->
+    <div class="logo-wrap" aria-hidden="true">
+      <svg class="logo-img" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Online logo">
+        <defs>
+          <linearGradient id="logograd" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#000000"/>
+            <stop offset="1" stop-color="#e50914"/>
+          </linearGradient>
+        </defs>
+        <rect rx="16" ry="16" width="100" height="100" fill="url(#logograd)"/>
+        <g transform="translate(10,16)">
+          <text x="7" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="700" fill="#fff">O</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="site-title">
+      Online Media Portal
+      <span class="site-sub">Online — media platforma</span>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <div class="player">
+      <video id="video" controls autoplay playsinline muted></video>
+      <button class="volume-btn" id="volumeBtn" title="Ovoz o'chirish/yoqish">🔇</button>
+      <div class="video-title" id="videoTitle">Tanlang kanal yoki film</div>
+    </div>
+
+    <div class="sidebar">
+      <div class="category-tabs">
+        <button id="btnTv" class="active" onclick="selectCategory('tv', this)">Telekanallar</button>
+        <button id="btnMovies" onclick="selectCategory('movies', this)">Kinolar/Multfilmlar</button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Qidirish..." oninput="filterList()" />
+      </div>
+
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+
+  <!-- HLS.js -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+  <script>
+    /* === MAZMUN (kanallar + multfilmlar) === */
+    const categories = {
+      tv: [],
+      movies: [
+        {name: "Big Buck Bunny", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"},
+        {name: "Sintel", url: "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"},
+        {name: "Tears of Steel", url: "https://test-streams.mux.dev/tears-of-steel/master.m3u8"}
+      ]
+    };
+
+    /* DOM elementlar */
+    const video = document.getElementById('video');
+    const list = document.getElementById('list');
+    const videoTitle = document.getElementById('videoTitle');
+    const searchInput = document.getElementById('searchInput');
+    const volumeBtn = document.getElementById('volumeBtn');
+
+    let hls;
+    let currentCategory = 'tv';
+    let displayedItems = [];
+    let activeIndex = -1;
+
+    /* IPTV O'zbekiston kanallarini yuklash (iptv-org) */
+    async function fetchChannels() {
+      try {
+        const res = await fetch('https://iptv-org.github.io/iptv/countries/uz.m3u');
+        const txt = await res.text();
+        const lines = txt.split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].startsWith('#EXTINF')) {
+            const name = lines[i].split(',')[1] || 'Nomaʼlum';
+            const url = lines[i+1];
+            if (url && (url.includes('.m3u8') || url.startsWith('http'))) {
+              categories.tv.push({name, url});
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Playlist yuklanmadi:', e);
+        // Xatolik bo'lsa ham boshqa funksiyalar ishlaydi (test videolar mavjud)
+      }
+    }
+
+    /* Ro'yxatni chizish */
+    function clearActive() {
+      document.querySelectorAll('.list-item').forEach(el => el.classList.remove('active'));
+    }
+
+    function renderList(items) {
+      list.innerHTML = '';
+      items.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'list-item';
+        el.textContent = item.name;
+        el.onclick = () => { playStream(item); setActive(idx); };
+        list.appendChild(el);
+      });
+      displayedItems = items;
+      if(items.length > 0) { setActive(0); playStream(items[0]); }
+      else { video.pause(); video.src = ""; videoTitle.textContent = "Natija topilmadi"; }
+    }
+
+    function setActive(idx) {
+      clearActive();
+      const items = document.querySelectorAll('.list-item');
+      if(idx >= 0 && idx < items.length) {
+        items[idx].classList.add('active');
+        videoTitle.textContent = displayedItems[idx].name;
+        activeIndex = idx;
+      }
+    }
+
+    function selectCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.category-tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      searchInput.value = "";
+      renderList(categories[cat]);
+    }
+
+    function filterList() {
+      const q = searchInput.value.toLowerCase();
+      const filtered = categories[currentCategory].filter(it => it.name.toLowerCase().includes(q));
+      renderList(filtered);
+    }
+
+    function playStream(item) {
+      if(hls) { hls.destroy(); hls = null; }
+      if(item.url.includes('.m3u8') && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(item.url);
+        hls.attachMedia(video);
+      } else {
+        video.src = item.url;
+      }
+      video.play().catch(()=>{});
+      videoTitle.textContent = item.name;
+    }
+
+    // volume toggle
+    volumeBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      volumeBtn.textContent = video.muted ? '🔇' : '🔊';
+    });
+
+    // boshlang'ich yuklash
+    fetchChannels().then(()=>renderList(categories.tv));
+
+    /* ========== PWA: manifest va service-worker (barchasi ichida) ========== */
+
+    // 1) create a manifest blob and link it so browser recognises PWA
+    (function createManifest(){
+      const manifest = {
+        name: "Online Media Portal",
+        short_name: "Online",
+        start_url: "./index.html",
+        display: "standalone",
+        background_color: "#121212",
+        theme_color: "#e50914",
+        description: "Online Media Portal - O'zbekiston telekanallari va kinolar",
+        icons: [
+          // point to inline SVG data URLs (same-origin)
+          { src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect rx="16" width="100%" height="100%" fill="#000"/><text x="50%" y="60%" font-size="96" fill="#e50914" font-family="Segoe UI, Arial" font-weight="700" text-anchor="middle">O</text></svg>'), sizes:"192x192", type:"image/svg+xml" },
+          { src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect rx="32" width="100%" height="100%" fill="#000"/><text x="50%" y="60%" font-size="260" fill="#e50914" font-family="Segoe UI, Arial" font-weight="700" text-anchor="middle">O</text></svg>'), sizes:"512x512", type:"image/svg+xml" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = url;
+      document.head.appendChild(link);
+    })();
+
+    // 2) service worker code as a blob (so no external file required)
+    (function registerServiceWorkerFromBlob(){
+      if (!('serviceWorker' in navigator)) return;
+      const swCode = `
+        const CACHE_NAME = 'online-media-cache-v1';
+        const urlsToCache = [
+          './',
+          './index.html'
+        ];
+        self.addEventListener('install', event => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
+          );
+        });
+        self.addEventListener('activate', event => {
+          event.waitUntil(
+            caches.keys().then(keys => Promise.all(
+              keys.map(key => { if (key !== CACHE_NAME) return caches.delete(key); })
+            ))
+          );
+        });
+        self.addEventListener('fetch', event => {
+          event.respondWith(
+            caches.match(event.request).then(response => response || fetch(event.request))
+          );
+        });
+      `;
+      try {
+        const blob = new Blob([swCode], {type: 'application/javascript'});
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).then(reg => {
+          console.log('Service Worker registered (blob):', reg.scope);
+        }).catch(err => {
+          console.warn('Service Worker (blob) registration failed, trying fallback if any', err);
+        });
+      } catch (e) {
+        console.warn('Service worker blob registration not supported:', e);
+      }
+    })();
+
+    // optional: prompt to install PWA (some browsers show automatically)
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      // you could show a custom install button; optional.
+      console.log('beforeinstallprompt fired');
+    });
+  </script>
+</body>
+</html>

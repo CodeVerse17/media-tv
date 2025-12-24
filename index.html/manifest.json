@@ -1,0 +1,13 @@
+{
+  "name": "O‘zbekiston Media Portal",
+  "short_name": "MediaPortal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#e50914",
+  "description": "O'zbekiston telekanallari va kinolar portali",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
